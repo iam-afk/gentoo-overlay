@@ -12,7 +12,7 @@ MY_PN=${PN/-/_}
 DESCRIPTION="Sublime Merge is a Git client, from the makers of Sublime Text"
 HOMEPAGE="https://www.sublimemerge.com"
 SRC_URI="
-	https://download.sublimetext.com/sublime_merge_build_${MY_PV}_x64.tar.xz"
+	amd64? ( https://download.sublimetext.com/sublime_merge_build_${MY_PV}_x64.tar.xz )"
 S="${WORKDIR}/${MY_PN}"
 
 LICENSE="Sublime"
@@ -23,6 +23,9 @@ RESTRICT="bindist mirror strip"
 
 RDEPEND="
 	dev-libs/glib:2
+	dev-vcs/git
+	sys-libs/glibc
+	virtual/opengl[X]
 	x11-libs/gtk+:3
 	x11-libs/libX11
 	dbus? ( sys-apps/dbus )"
@@ -32,10 +35,16 @@ QA_PREBUILT="*"
 # Sublime bundles the kitchen sink, which includes python and other assorted
 # modules. Do not try to unbundle these because you are guaranteed to fail.
 
+src_prepare() {
+	default
+	sed -i '/^OnlyShowIn=Unity;$/d' sublime_merge.desktop || die
+}
+
 src_install() {
 	insinto /opt/${MY_PN}
 	doins -r Packages Icon # /Icon is used at runtime by the application
 	doins changelog.txt sublime_merge.desktop
+	dodoc attribution.txt
 
 	# sublime_merge looks for /opt/sublime_merge/sublime_merge
 	exeinto /opt/${MY_PN}
